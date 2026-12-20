@@ -1,0 +1,77 @@
+{
+  "name": "otel-crypto-exchange",
+  "version": "0.1.0",
+  "description": "OpenTelemetry tracing and metrics instrumentation for Hyperliquid WebSockets and 10 crypto exchanges in strict TypeScript, with OTLP export and zero API keys required.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/cli.js",
+    "smoke": "npm run build && node dist/smoke.js"
+  },
+  "keywords": [
+    "opentelemetry",
+    "otel",
+    "tracing",
+    "metrics",
+    "observability",
+    "otlp",
+    "typescript",
+    "hyperliquid",
+    "crypto",
+    "market-data",
+    "websocket",
+    "binance",
+    "bybit",
+    "okx",
+    "coinbase",
+    "kraken"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harbourlark/otel-crypto-exchange.git"
+  },
+  "homepage": "https://docs.siebly.com/",
+  "bugs": {
+    "url": "https://github.com/harbourlark/otel-crypto-exchange/issues"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.200.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.200.0",
+    "@opentelemetry/resources": "^2.0.0",
+    "@opentelemetry/sdk-metrics": "^2.0.0",
+    "@opentelemetry/sdk-trace-base": "^2.0.0",
+    "@opentelemetry/sdk-trace-node": "^2.0.0",
+    "@opentelemetry/semantic-conventions": "^1.30.0",
+    "@siebly/htx-api": "^1.1.0",
+    "@siebly/hyperliquid-api": "^1.0.5",
+    "@siebly/kraken-api": "^1.2.0",
+    "binance": "^3.7.0",
+    "bitget-api": "^3.3.0",
+    "bybit-api": "^4.9.0",
+    "coinbase-api": "^1.4.0",
+    "gateio-api": "^1.7.0",
+    "kucoin-api": "^2.7.0",
+    "okx-api": "^3.2.11"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}
