@@ -67,7 +67,7 @@ function hrTimeToMs(hrTime: readonly [number, number]): number {
 
 export function createCryptoTelemetry(options: TelemetryOptions = {}): CryptoTelemetry {
   const serviceName = options.serviceName ?? 'otel-crypto-exchange';
-  const serviceVersion = options.serviceVersion ?? '0.1.0';
+  const serviceVersion = options.serviceVersion ?? '0.2.0';
   const otlpEndpoint = options.otlpEndpoint ?? process.env['OTEL_EXPORTER_OTLP_ENDPOINT'];
   const metricExportIntervalMs = options.metricExportIntervalMs ?? 60_000;
 

@@ -64,3 +64,18 @@ export {
   type InstrumentedExchangeClient,
   type StreamHyperliquidMidsOptions,
 } from './instrumented.js';
+
+export {
+  computeOrderBookImbalance,
+  evaluateTelemetrySlo,
+  percentile,
+  rankHyperliquidFundingExtremes,
+  summariseCrossExchangeSpread,
+  summariseSpanLatencyByExchange,
+  type CrossExchangeSpreadAnalytics,
+  type ExchangeSpanLatencyStats,
+  type FundingExtremesReport,
+  type OrderBookImbalanceReport,
+  type TelemetrySloBudget,
+  type TelemetrySloReport,
+} from './analytics.js';

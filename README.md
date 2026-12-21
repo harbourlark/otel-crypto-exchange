@@ -166,6 +166,45 @@ Invalid commands, flags, or parameter values exit with status code `2` without a
 | `crypto.hyperliquid.funding_apr_pct` | Gauge | `%` | Annualised Hyperliquid perpetual funding rate by `coin` |
 | `crypto.hyperliquid.ws.messages` | Counter | `{message}` | WebSocket messages received by `topic` |
 
+## Telemetry SLO & Market Analytics (`otel-crypto-exchange/analytics`)
+
+For dashboards, alerting pipelines, and deterministic unit testing without live network calls, import the pure analytics helpers from the root package or the `otel-crypto-exchange/analytics` subpath:
+
+```ts
+import {
+  evaluateTelemetrySlo,
+  summariseCrossExchangeSpread,
+  computeOrderBookImbalance,
+  rankHyperliquidFundingExtremes,
+} from 'otel-crypto-exchange/analytics';
+
+const slo = evaluateTelemetrySlo(summary, {
+  maxErrorRatePercent: 5,
+  maxP95LatencyMs: 1500,
+  minSpans: 10,
+});
+
+console.log({
+  passed: slo.passed,
+  p95LatencyMs: slo.p95LatencyMs,
+  breaches: slo.breaches,
+  slowestVenue: slo.perExchange[0]?.exchange,
+});
+
+const spreadAnalytics = summariseCrossExchangeSpread(spread);
+console.log({
+  medianMidPrice: spreadAnalytics.medianMidPrice,
+  dispersionBps: spreadAnalytics.dispersionBps,
+  p95LatencyMs: spreadAnalytics.p95LatencyMs,
+});
+```
+
+Run the zero-network unit test suite with:
+
+```bash
+npm test
+```
+
 ## Security & API Keys
 
 This package is read-only and requires **zero API keys**. If you extend it with authenticated Siebly SDK clients:
