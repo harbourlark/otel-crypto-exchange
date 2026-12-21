@@ -36,18 +36,18 @@ Works out of the box with **zero API keys**, in-memory span/metric inspection, o
 
 ## Supported Exchanges (All 10 Active Siebly SDKs)
 
-| Exchange | ID | Siebly SDK (npm) | GitHub Repo | Market Format |
-| --- | --- | --- | --- | --- |
-| Hyperliquid | `hyperliquid` | [`@siebly/hyperliquid-api`](https://www.npmjs.com/package/@siebly/hyperliquid-api) | [sieblyio/hyperliquid-api](https://github.com/sieblyio/hyperliquid-api) | `BTC-PERP` |
-| Binance | `binance` | [`binance`](https://www.npmjs.com/package/binance) | [sieblyio/binance](https://github.com/sieblyio/binance) | `BTCUSDT` |
-| Bybit | `bybit` | [`bybit-api`](https://www.npmjs.com/package/bybit-api) | [sieblyio/bybit-api](https://github.com/sieblyio/bybit-api) | `BTCUSDT` |
-| OKX | `okx` | [`okx-api`](https://www.npmjs.com/package/okx-api) | [sieblyio/okx-api](https://github.com/sieblyio/okx-api) | `BTC-USDT` |
-| Bitget | `bitget` | [`bitget-api`](https://www.npmjs.com/package/bitget-api) | [sieblyio/bitget-api](https://github.com/sieblyio/bitget-api) | `BTCUSDT` |
-| KuCoin | `kucoin` | [`kucoin-api`](https://www.npmjs.com/package/kucoin-api) | [sieblyio/kucoin-api](https://github.com/sieblyio/kucoin-api) | `BTC-USDT` |
-| Gate.io | `gateio` | [`gateio-api`](https://www.npmjs.com/package/gateio-api) | [sieblyio/gateio-api](https://github.com/sieblyio/gateio-api) | `BTC_USDT` |
-| Coinbase | `coinbase` | [`coinbase-api`](https://www.npmjs.com/package/coinbase-api) | [sieblyio/coinbase-api](https://github.com/sieblyio/coinbase-api) | `BTC-USD` |
-| Kraken | `kraken` | [`@siebly/kraken-api`](https://www.npmjs.com/package/@siebly/kraken-api) | [sieblyio/kraken-api](https://github.com/sieblyio/kraken-api) | `XBTUSD` |
-| HTX | `htx` | [`@siebly/htx-api`](https://www.npmjs.com/package/@siebly/htx-api) | [sieblyio/htx-api](https://github.com/sieblyio/htx-api) | `btcusdt` |
+| Exchange | ID | Siebly SDK (npm) | GitHub Repo | Market Format | Docs |
+| --- | --- | --- | --- | --- | --- |
+| Hyperliquid | `hyperliquid` | [`@siebly/hyperliquid-api`](https://www.npmjs.com/package/@siebly/hyperliquid-api) | [sieblyio/hyperliquid-api](https://github.com/sieblyio/hyperliquid-api) | `BTC-PERP` | [docs.siebly.com/hyperliquid/](https://docs.siebly.com/hyperliquid/) |
+| Binance | `binance` | [`binance`](https://www.npmjs.com/package/binance) | [tiagosiebler/binance](https://github.com/tiagosiebler/binance) | `BTCUSDT` | [docs.siebly.com/binance/](https://docs.siebly.com/binance/) |
+| Bybit | `bybit` | [`bybit-api`](https://www.npmjs.com/package/bybit-api) | [tiagosiebler/bybit-api](https://github.com/tiagosiebler/bybit-api) | `BTCUSDT` | [docs.siebly.com/bybit/](https://docs.siebly.com/bybit/) |
+| OKX | `okx` | [`okx-api`](https://www.npmjs.com/package/okx-api) | [tiagosiebler/okx-api](https://github.com/tiagosiebler/okx-api) | `BTC-USDT` | [docs.siebly.com/okx/](https://docs.siebly.com/okx/) |
+| Bitget | `bitget` | [`bitget-api`](https://www.npmjs.com/package/bitget-api) | [tiagosiebler/bitget-api](https://github.com/tiagosiebler/bitget-api) | `BTCUSDT` | [docs.siebly.com/bitget/](https://docs.siebly.com/bitget/) |
+| KuCoin | `kucoin` | [`kucoin-api`](https://www.npmjs.com/package/kucoin-api) | [tiagosiebler/kucoin-api](https://github.com/tiagosiebler/kucoin-api) | `BTC-USDT` | [docs.siebly.com/kucoin/](https://docs.siebly.com/kucoin/) |
+| Gate.io | `gateio` | [`gateio-api`](https://www.npmjs.com/package/gateio-api) | [tiagosiebler/gateio-api](https://github.com/tiagosiebler/gateio-api) | `BTC_USDT` | [docs.siebly.com/gateio/](https://docs.siebly.com/gateio/) |
+| Coinbase | `coinbase` | [`coinbase-api`](https://www.npmjs.com/package/coinbase-api) | [tiagosiebler/coinbase-api](https://github.com/tiagosiebler/coinbase-api) | `BTC-USD` | [docs.siebly.com/coinbase/](https://docs.siebly.com/coinbase/) |
+| Kraken | `kraken` | [`@siebly/kraken-api`](https://www.npmjs.com/package/@siebly/kraken-api) | [sieblyio/kraken-api](https://github.com/sieblyio/kraken-api) | `XBTUSD` | [docs.siebly.com/kraken/](https://docs.siebly.com/kraken/) |
+| HTX | `htx` | [`@siebly/htx-api`](https://www.npmjs.com/package/@siebly/htx-api) | [sieblyio/htx-api](https://github.com/sieblyio/htx-api) | `btcusdt` | [docs.siebly.com/htx/](https://docs.siebly.com/htx/) |
 
 ## Quick Start
 
