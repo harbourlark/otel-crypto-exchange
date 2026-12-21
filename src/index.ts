@@ -18,13 +18,36 @@ export {
 } from './types.js';
 
 export {
+  clearClientCache,
+  getHyperliquidClient,
+  getPublicClient,
+  publicClientCacheSize,
+  type PublicExchangeClientMap,
+} from './clients.js';
+
+export {
+  ValidationError,
+  isCandleInterval,
+  isExchangeId,
+  normalizeBase,
+  validateAddress,
+  validateCandleInterval,
+  validateCandleLimit,
+  validateCoins,
+  validateDepth,
+  validateExchangeId,
+  validateExchangeList,
+  validateMaxTicks,
+  validateSymbol,
+  validateTimeoutMs,
+} from './validation.js';
+
+export {
   EXCHANGE_INFOS,
   fetchHyperliquidAccount,
   fetchHyperliquidCandles,
   fetchHyperliquidPerps,
   fetchOrderBook,
-  isExchangeId,
-  normalizeBase,
   round,
 } from './exchanges.js';
 
@@ -37,6 +60,7 @@ export {
 
 export {
   createInstrumentedExchangeClient,
+  type CrossExchangeSpreadOptions,
   type InstrumentedExchangeClient,
   type StreamHyperliquidMidsOptions,
 } from './instrumented.js';

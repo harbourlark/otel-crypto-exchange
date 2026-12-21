@@ -5,19 +5,12 @@ import {
   type DefaultLogger,
   type WebsocketMessageEvent,
 } from '@siebly/hyperliquid-api';
-
-const quietLogger: DefaultLogger = {
-  trace: () => {},
-  info: () => {},
-  error: () => {},
-};
 import {
   EXCHANGE_INFOS,
   fetchHyperliquidAccount,
   fetchHyperliquidCandles,
   fetchHyperliquidPerps,
   fetchOrderBook,
-  normalizeBase,
   round,
 } from './exchanges.js';
 import type { CryptoTelemetry } from './telemetry.js';
@@ -33,10 +26,33 @@ import {
   type MidPriceSnapshot,
   type NormalizedOrderBook,
 } from './types.js';
+import {
+  validateAddress,
+  validateCandleInterval,
+  validateCandleLimit,
+  validateCoins,
+  validateDepth,
+  validateExchangeId,
+  validateExchangeList,
+  validateMaxTicks,
+  validateSymbol,
+  validateTimeoutMs,
+} from './validation.js';
+
+const quietLogger: DefaultLogger = {
+  trace: () => {},
+  info: () => {},
+  error: () => {},
+};
 
 const SDK_BY_EXCHANGE = new Map<ExchangeId, string>(
   EXCHANGE_INFOS.map((info) => [info.id, info.sdk]),
 );
+
+export interface CrossExchangeSpreadOptions {
+  readonly exchanges?: ReadonlyArray<ExchangeId>;
+  readonly timeoutMs?: number;
+}
 
 export interface StreamHyperliquidMidsOptions {
   readonly coins?: ReadonlyArray<string>;
@@ -53,7 +69,7 @@ export interface InstrumentedExchangeClient {
   ): Promise<NormalizedOrderBook>;
   getCrossExchangeSpread(
     symbol: string,
-    exchanges?: ReadonlyArray<ExchangeId>,
+    exchangesOrOptions?: ReadonlyArray<ExchangeId> | CrossExchangeSpreadOptions,
   ): Promise<CrossExchangeSpreadSnapshot>;
   getHyperliquidPerps(
     coins?: ReadonlyArray<string>,
@@ -73,17 +89,41 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+async function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  label: string,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`${label} timed out after ${timeoutMs}ms`));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
+}
+
 export function createInstrumentedExchangeClient(
   telemetry: CryptoTelemetry,
 ): InstrumentedExchangeClient {
   const { tracer, instruments } = telemetry;
 
   async function getOrderBook(
-    exchange: ExchangeId,
+    rawExchange: ExchangeId,
     symbol: string,
-    depth = 5,
+    rawDepth = 5,
   ): Promise<NormalizedOrderBook> {
-    const base = normalizeBase(symbol);
+    const exchange = validateExchangeId(rawExchange);
+    const base = validateSymbol(symbol);
+    const depth = validateDepth(rawDepth);
     const sdk = SDK_BY_EXCHANGE.get(exchange) ?? exchange;
 
     return tracer.startActiveSpan(
@@ -172,9 +212,18 @@ export function createInstrumentedExchangeClient(
 
   async function getCrossExchangeSpread(
     symbol: string,
-    exchanges: ReadonlyArray<ExchangeId> = ALL_EXCHANGES,
+    exchangesOrOptions?: ReadonlyArray<ExchangeId> | CrossExchangeSpreadOptions,
   ): Promise<CrossExchangeSpreadSnapshot> {
-    const base = normalizeBase(symbol);
+    const base = validateSymbol(symbol);
+    const rawExchanges = Array.isArray(exchangesOrOptions)
+      ? exchangesOrOptions
+      : (exchangesOrOptions as CrossExchangeSpreadOptions | undefined)?.exchanges;
+    const rawTimeoutMs = Array.isArray(exchangesOrOptions)
+      ? undefined
+      : (exchangesOrOptions as CrossExchangeSpreadOptions | undefined)?.timeoutMs;
+
+    const exchanges = validateExchangeList(rawExchanges ?? ALL_EXCHANGES);
+    const timeoutMs = validateTimeoutMs(rawTimeoutMs, 15_000);
 
     return tracer.startActiveSpan(
       'crypto.spread.fetch',
@@ -183,6 +232,7 @@ export function createInstrumentedExchangeClient(
         attributes: {
           'crypto.symbol': base,
           'crypto.exchanges.requested': exchanges.length,
+          'crypto.timeout_ms': timeoutMs,
         },
       },
       async (span) => {
@@ -190,7 +240,11 @@ export function createInstrumentedExchangeClient(
           const settled = await Promise.all(
             exchanges.map(async (exchange) => {
               try {
-                const book = await getOrderBook(exchange, base, 5);
+                const book = await withTimeout(
+                  getOrderBook(exchange, base, 5),
+                  timeoutMs,
+                  `${exchange} order book`,
+                );
                 const bid = book.bids[0]?.price;
                 const ask = book.asks[0]?.price;
                 if (bid === undefined || ask === undefined) {
@@ -298,8 +352,10 @@ export function createInstrumentedExchangeClient(
   }
 
   async function getHyperliquidPerps(
-    coins: ReadonlyArray<string> = ['BTC', 'ETH', 'SOL', 'HYPE'],
+    rawCoins: ReadonlyArray<string> = ['BTC', 'ETH', 'SOL', 'HYPE'],
   ): Promise<ReadonlyArray<HyperliquidPerp>> {
+    const coins = validateCoins(rawCoins, { allowEmpty: true });
+
     return tracer.startActiveSpan(
       'crypto.hyperliquid.perps',
       {
@@ -366,11 +422,14 @@ export function createInstrumentedExchangeClient(
   }
 
   async function getHyperliquidCandles(
-    coin: string,
-    interval: CandleInterval = '1h',
-    limit = 24,
+    rawCoin: string,
+    rawInterval: CandleInterval = '1h',
+    rawLimit = 24,
   ): Promise<ReadonlyArray<Candle>> {
-    const base = normalizeBase(coin);
+    const base = validateSymbol(rawCoin, 'coin');
+    const interval = validateCandleInterval(rawInterval);
+    const limit = validateCandleLimit(rawLimit);
+
     return tracer.startActiveSpan(
       'crypto.hyperliquid.candles',
       {
@@ -428,7 +487,9 @@ export function createInstrumentedExchangeClient(
     );
   }
 
-  async function getHyperliquidAccount(address: string): Promise<HyperliquidAccount> {
+  async function getHyperliquidAccount(rawAddress: string): Promise<HyperliquidAccount> {
+    const address = validateAddress(rawAddress);
+
     return tracer.startActiveSpan(
       'crypto.hyperliquid.account',
       {
@@ -436,17 +497,13 @@ export function createInstrumentedExchangeClient(
         attributes: {
           'crypto.exchange': 'hyperliquid',
           'crypto.sdk': '@siebly/hyperliquid-api',
-          'crypto.account.prefix': address.slice(0, 10),
+          'crypto.account.address': address,
         },
       },
       async (span) => {
         const started = performance.now();
         try {
-          const cleaned = address.trim();
-          if (!/^0x[a-fA-F0-9]{40}$/.test(cleaned)) {
-            throw new Error('Address must be a 42-character 0x EVM address');
-          }
-          const account = await fetchHyperliquidAccount(cleaned);
+          const account = await fetchHyperliquidAccount(address);
           const durationMs = round(performance.now() - started, 2);
 
           instruments.requestDurationMs.record(durationMs, {
@@ -494,11 +551,11 @@ export function createInstrumentedExchangeClient(
   async function streamHyperliquidMids(
     options: StreamHyperliquidMidsOptions = {},
   ): Promise<ReadonlyArray<MidPriceSnapshot>> {
-    const coins = (options.coins ?? ['BTC', 'ETH', 'SOL', 'HYPE']).map((c) =>
-      normalizeBase(c),
-    );
-    const maxTicks = Math.max(1, options.maxTicks ?? 2);
-    const timeoutMs = options.timeoutMs ?? 12_000;
+    const coins = validateCoins(options.coins, {
+      fallback: ['BTC', 'ETH', 'SOL', 'HYPE'],
+    });
+    const maxTicks = validateMaxTicks(options.maxTicks);
+    const timeoutMs = validateTimeoutMs(options.timeoutMs, 12_000);
 
     return tracer.startActiveSpan(
       'crypto.hyperliquid.ws.allMids',
