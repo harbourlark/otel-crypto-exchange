@@ -90,7 +90,7 @@
     "@opentelemetry/sdk-trace-node": "^2.0.0",
     "@opentelemetry/semantic-conventions": "^1.30.0",
     "@siebly/htx-api": "^1.1.0",
-    "@siebly/hyperliquid-api": "^1.0.5",
+    "@siebly/hyperliquid-api": "^1.1.0",
     "@siebly/kraken-api": "^1.2.0",
     "binance": "^3.7.0",
     "bitget-api": "^3.3.0",
