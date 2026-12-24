@@ -1,6 +1,7 @@
 # otel-crypto-exchange
 
 [![CI](https://github.com/harbourlark/otel-crypto-exchange/actions/workflows/ci.yml/badge.svg)](https://github.com/harbourlark/otel-crypto-exchange/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/otel-crypto-exchange.svg)](https://www.npmjs.com/package/otel-crypto-exchange)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](https://nodejs.org/)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
@@ -50,6 +51,12 @@ Works out of the box with **zero API keys**, in-memory span/metric inspection, o
 | HTX | `htx` | [`@siebly/htx-api`](https://www.npmjs.com/package/@siebly/htx-api) | [sieblyio/htx-api](https://github.com/sieblyio/htx-api) | `btcusdt` | [docs.siebly.com/htx/](https://docs.siebly.com/htx/) |
 
 ## Quick Start
+
+Install from npm:
+
+```bash
+npm install otel-crypto-exchange
+```
 
 ```bash
 git clone https://github.com/harbourlark/otel-crypto-exchange.git
